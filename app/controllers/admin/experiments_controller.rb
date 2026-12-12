@@ -63,12 +63,6 @@ class Admin::ExperimentsController < Admin::BaseController
         :description,
         :position,
         :_destroy,
-        experiment_steps_attributes: [
-          :id,
-          :instruction,
-          :step_number,
-          :_destroy
-        ],
         phase_steps_attributes: [
           :id,
           :step_number,
@@ -86,13 +80,6 @@ class Admin::ExperimentsController < Admin::BaseController
             { config: {} }
           ]
         ]
-        # phase_items_attributes: [
-        #   :id,
-        #   :title,
-        #   :description,
-        #   :position,
-        #   :_destroy
-        # ]
       ]
     )
   end

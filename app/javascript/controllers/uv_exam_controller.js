@@ -56,7 +56,9 @@ export default class extends Controller {
 
         // Auto-check parent step checkbox when UV light is turned ON
         if (active) {
-            const checkbox = this.element.closest("[data-step-id]")?.querySelector("[data-lab-target='stepCheckbox']");
+            const stepCard = this.element.closest("[data-step-id]");
+            const stepId = stepCard ? stepCard.dataset.stepId : null;
+            const checkbox = stepId ? document.querySelector(`li[data-step-id="${stepId}"] [data-lab-target="stepCheckbox"]`) : null;
             if (checkbox && !checkbox.checked) {
                 checkbox.checked = true;
                 checkbox.dispatchEvent(new Event("change"));

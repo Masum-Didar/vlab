@@ -74,6 +74,7 @@ Rails.application.routes.draw do
     resources :equipments
     resources :experiments do
       resources :dna_band_configs, only: [:index, :create, :edit, :update, :destroy]
+      resources :master_quizzes
     end
     resources :faculty, only: [:index] do
       member do
@@ -81,6 +82,7 @@ Rails.application.routes.draw do
         delete :reject
       end
     end
+    resources :users
     # Admin root
     root to: 'dashboard#index'
   end

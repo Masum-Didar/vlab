@@ -42,6 +42,7 @@ export default class extends Controller {
         this._render();
         this._dispatch("tip_attached", true);
         this._animateAttach();
+        this._submitStep();
     }
 
     eject() {
@@ -53,6 +54,7 @@ export default class extends Controller {
         this._render();
         this._dispatch("tip_ejected", true);
         this._animateEject();
+        this._submitStep();
     }
 
     draw() {
@@ -69,6 +71,7 @@ export default class extends Controller {
         this._saveToSession();
         this._render();
         this._animatePlunger("pipette--dispensing");
+        this._submitStep();
     }
 
     _animateAttach() {
@@ -149,5 +152,15 @@ export default class extends Controller {
         this.liquidValue = false;
         this._saveToSession();
         this._render();
+    }
+
+    _submitStep() {
+        const stepCard = this.element.closest("[data-step-id]");
+        const stepId = stepCard ? stepCard.dataset.stepId : null;
+        const checkbox = stepId ? document.querySelector(`li[data-step-id="${stepId}"] [data-lab-target="stepCheckbox"]`) : null;
+        if (checkbox && !checkbox.checked) {
+            checkbox.checked = true;
+            checkbox.dispatchEvent(new Event("change"));
+        }
     }
 }

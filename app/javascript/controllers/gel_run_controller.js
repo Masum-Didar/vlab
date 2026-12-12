@@ -51,6 +51,15 @@ export default class extends Controller {
                 this.statusTarget.classList.remove("text-warning");
                 this.statusTarget.classList.add("text-success");
             }
+            
+            // Auto-submit step
+            const stepCard = this.element.closest("[data-step-id]");
+            const stepId = stepCard ? stepCard.dataset.stepId : null;
+            const checkbox = stepId ? document.querySelector(`li[data-step-id="${stepId}"] [data-lab-target="stepCheckbox"]`) : null;
+            if (checkbox && !checkbox.checked) {
+                checkbox.checked = true;
+                checkbox.dispatchEvent(new Event("change"));
+            }
         }
     }
 

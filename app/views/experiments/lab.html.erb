@@ -4,8 +4,8 @@
      data-controller="lab"
      data-lab-experiment-id-value="<%= @experiment.id %>"
      data-lab-current-phase-value="<%= @lab_session.current_phase %>"
-      data-lab-completed-phases-value="<%= @lab_session.completed_phases&.to_json || '[]' %>"
-      data-lab-total-phases-value="<%= @experiment.experiment_phases.size %>">
+     data-lab-completed-phases-value="<%= @lab_session.completed_phases&.to_json || '[]' %>"
+     data-lab-total-phases-value="<%= @experiment.experiment_phases.size %>">
   <header class="student-lab-head">
     <div>
       <h1><%= @experiment.title %></h1>
@@ -18,8 +18,10 @@
   </header>
 
   <div class="student-lab__workspace">
-    <section class="student-lab__stage">
-      <div class="student-lab__bench">
+    <!-- Left Stage: Main Simulation View (Interactive Screens) -->
+    <section class="student-lab__stage d-flex flex-column align-items-center justify-content-center p-3 relative" style="min-height: 28rem;">
+      <!-- Default Bench (shown when no active step has interactive UI) -->
+      <div class="student-lab__bench w-100" data-lab-target="defaultBench">
         <div class="student-lab__shelf"></div>
         <div class="student-lab__item student-lab__item--buffer">Buffer</div>
         <div class="student-lab__item student-lab__item--chamber">Chamber</div>
@@ -31,39 +33,23 @@
         <div class="student-lab__item student-lab__item--flask">Flask</div>
         <div class="student-lab__item student-lab__item--comb">Comb</div>
       </div>
-    </section>
 
-    <aside class="student-lab__panel">
-      <div class="student-lab__materials">
-        <span class="badge text-bg-light border text-dark">Interactive lab flow</span>
-      </div>
-
+      <!-- Interactive step screens (Overlay/Replace Bench) -->
       <% @experiment.experiment_phases.each_with_index do |phase, index| %>
-        <section class="student-lab__phase <%= "is-active" if index.zero? %>"
-                 data-lab-target="phasePanel"
-                 data-phase-index="<%= index %>">
-          <p>Phase <%= phase.position %></p>
-          <h2><%= phase.title %></h2>
-          <span><%= phase.description %></span>
-          <ol>
-            <% phase.phase_steps.each do |step| %>
-              <li data-step-id="<%= step.id %>"
-                  data-phase-index="<%= index %>"
-                  data-step-number="<%= step.step_number %>"
-                  data-action-type="<%= step.step_actions.first&.action_type %>">
-                <label>
-                  <input type="checkbox"
-                         data-lab-target="stepCheckbox"
-                         data-action="change->lab#completeStep"
-                         <%= "checked" if @lab_session.phase_completed?(phase.position) %>>
-                  <span>
-                    <%= step.instruction %>
-                    <% step.step_actions.each do |action| %>
-                      <small class="student-lab__action"><%= action.action_type.humanize %>: <%= student_action_hint(action) %></small>
-                    <% end %>
-                  </span>
-                </label>
-                <% case step.step_actions.first&.action_type
+        <% phase.phase_steps.each do |step| %>
+          <% action_type = step.step_actions.first&.action_type %>
+          <% if action_type.present? && action_type != "instruction" %>
+            <div class="student-lab__step-screen w-100 d-none" 
+                 data-lab-target="stepScreen" 
+                 data-step-id="<%= step.id %>"
+                 data-action-type="<%= action_type %>">
+              
+              <div class="card p-3 border rounded shadow-sm bg-white">
+                <div class="card-header bg-light py-2 border-bottom mb-3">
+                  <h6 class="fw-bold mb-0 text-dark">Simulation Area: <%= action_type.humanize %></h6>
+                </div>
+                
+                <% case action_type
                    when "voltage_set" %>
                   <%= render "voltage_input" %>
                 <% when "pipette_tip_attach", "pipette_eject", "transfer" %>
@@ -80,22 +66,14 @@
                   <%= render "conclusion", step: step %>
                 <% when "label_match" %>
                   <%= render "label_match", step: step %>
-                <% when "instruction" %>
-                  <% if step.step_actions.first&.instruction == "Download PDF Report." %>
-                    <div class="mt-3">
-                      <%= link_to download_report_experiment_path(@experiment), class: "btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-2", data: { turbo: false } do %>
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        Download PDF Lab Report
-                      <% end %>
-                    </div>
-                  <% end %>
                 <% end %>
 
+                <!-- Student Quiz associated with this step -->
                 <% if @assignment %>
                   <% quiz = @assignment.master_quizzes.find_by(phase_step_id: step.id) %>
                   <% if quiz %>
                     <% quiz_log = @assignment.quiz_logs.find_by(user: current_user, master_quiz: quiz, is_correct: true) %>
-                    <div class="card border-info mt-3 mb-2 p-3 bg-light"
+                    <div class="card border-info mt-3 p-3 bg-light"
                          data-controller="student-quiz"
                          data-student-quiz-id-value="<%= quiz.id %>"
                          data-student-quiz-submit-url-value="<%= submit_quiz_experiment_path(@experiment) %>">
@@ -139,6 +117,61 @@
                     </div>
                   <% end %>
                 <% end %>
+              </div>
+            </div>
+          <% elsif action_type == "instruction" && step.step_actions.first&.instruction == "Download PDF Report." %>
+            <!-- Special screen for PDF Report download -->
+            <div class="student-lab__step-screen w-100 d-none" 
+                 data-lab-target="stepScreen" 
+                 data-step-id="<%= step.id %>"
+                 data-action-type="download">
+              <div class="card p-5 text-center bg-white border border-light shadow-sm rounded">
+                <div class="text-success mb-3" style="font-size: 3rem;">📄</div>
+                <h3 class="fw-bold mb-2">Download Your Lab Report</h3>
+                <p class="text-body-secondary mb-4">You have successfully completed the laboratory exercises. Download the official PDF certification and report below.</p>
+                <%= link_to download_report_experiment_path(@experiment), class: "btn btn-success btn-lg px-4 py-3 fw-bold d-inline-flex align-items-center gap-2 mx-auto shadow", data: { turbo: false } do %>
+                  <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                  Download PDF Lab Report
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </section>
+
+    <!-- Right Sidebar: Interactive Lab Flow & Checklist -->
+    <aside class="student-lab__panel">
+      <div class="student-lab__materials">
+        <span class="badge text-bg-light border text-dark">Interactive lab flow</span>
+      </div>
+
+      <% @experiment.experiment_phases.each_with_index do |phase, index| %>
+        <section class="student-lab__phase <%= "is-active" if index.zero? %>"
+                 data-lab-target="phasePanel"
+                 data-phase-index="<%= index %>">
+          <p>Phase <%= phase.position %></p>
+          <h2><%= phase.title %></h2>
+          <span><%= phase.description %></span>
+          <ol>
+            <% phase.phase_steps.each do |step| %>
+              <li data-step-id="<%= step.id %>"
+                  data-phase-index="<%= index %>"
+                  data-step-number="<%= step.step_number %>"
+                  data-action-type="<%= step.step_actions.first&.action_type %>"
+                  class="student-lab__step-li">
+                <label class="d-flex align-items-start gap-2 py-1">
+                  <input type="checkbox"
+                         data-lab-target="stepCheckbox"
+                         data-action="change->lab#completeStep"
+                         <%= "checked" if @lab_session.phase_completed?(phase.position) %>>
+                  <span>
+                    <%= step.instruction %>
+                    <% step.step_actions.each do |action| %>
+                      <small class="student-lab__action d-block mt-1 text-secondary" style="font-size: 0.725rem;"><%= action.action_type.humanize %>: <%= student_action_hint(action) %></small>
+                    <% end %>
+                  </span>
+                </label>
               </li>
             <% end %>
           </ol>
@@ -163,6 +196,7 @@
       </div>
     </aside>
 
+    <!-- Lab Completion Screen / Certificate -->
     <section class="student-lab__completion"
              data-lab-target="completionScreen">
       <div class="student-lab__certificate">

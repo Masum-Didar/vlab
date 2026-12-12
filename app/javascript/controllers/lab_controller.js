@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-    static targets = ["phasePanel", "phaseTab", "stepCheckbox", "phaseNavNext", "completionScreen"];
+    static targets = ["phasePanel", "phaseTab", "stepCheckbox", "phaseNavNext", "completionScreen", "defaultBench", "stepScreen"];
     static values = {
         currentPhase: { type: Number, default: 1 },
         completedPhases: { type: Array, default: [] },
@@ -184,6 +184,50 @@ export default class extends Controller {
 
         if (this.hasCompletionScreenTarget) {
             this.completionScreenTarget.classList.toggle("is-visible", allDone);
+        }
+
+        this._updateActiveStepScreen(allDone);
+    }
+
+    _updateActiveStepScreen(allDone) {
+        if (allDone) {
+            if (this.hasDefaultBenchTarget) this.defaultBenchTarget.classList.add("d-none");
+            this.stepScreenTargets.forEach(screen => screen.classList.add("d-none"));
+            return;
+        }
+
+        // Find the active phase panel
+        const activePanel = this.phasePanelTargets.find(panel => panel.classList.contains("is-active"));
+        if (!activePanel) return;
+
+        // Find the first unchecked step checkbox inside the active panel
+        const checkboxes = activePanel.querySelectorAll("[data-lab-target='stepCheckbox']");
+        let activeStepCard = null;
+        for (let cb of checkboxes) {
+            if (!cb.checked) {
+                activeStepCard = cb.closest("[data-step-id]");
+                break;
+            }
+        }
+
+        // If all checked, default to the last step (e.g. download PDF or final step of phase)
+        if (!activeStepCard && checkboxes.length > 0) {
+            activeStepCard = checkboxes[checkboxes.length - 1].closest("[data-step-id]");
+        }
+
+        const activeStepId = activeStepCard ? activeStepCard.dataset.stepId : null;
+
+        // Hide all screens, show only the active step screen (if it exists)
+        let hasActiveStepScreen = false;
+        this.stepScreenTargets.forEach(screen => {
+            const isCurrent = screen.dataset.stepId === activeStepId;
+            screen.classList.toggle("d-none", !isCurrent);
+            if (isCurrent) hasActiveStepScreen = true;
+        });
+
+        // Show default bench if the current step doesn't have an interactive screen
+        if (this.hasDefaultBenchTarget) {
+            this.defaultBenchTarget.classList.toggle("d-none", hasActiveStepScreen);
         }
     }
 }

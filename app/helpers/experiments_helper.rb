@@ -37,8 +37,29 @@ module ExperimentsHelper
       "Perform gel preparation step: #{substep.humanize}."
     when "gel_run"
       "Start the electrophoresis run and observe band migration."
+    end
+  end
+
+  def equipment_fallback_emoji(label_text)
+    case label_text.to_s.downcase.strip
+    when /casting tray|tray/
+      "📥"
+    when /comb/
+      "🪮"
+    when /chamber/
+      "🔋"
+    when /power supply|power/
+      "⚡"
+    when /pipette/
+      "💉"
+    when /uv transilluminator|uv/
+      "💡"
+    when /flask/
+      "🧪"
+    when /agarose container|agarose/
+      "🫙"
     else
-      config["prompt"].presence || action.instruction
+      "🔧"
     end
   end
 end

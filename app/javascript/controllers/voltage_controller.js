@@ -39,4 +39,15 @@ export default class extends Controller {
             this.inputTarget.dispatchEvent(new Event("input", { bubbles: true }));
         }
     }
+
+    submit(event) {
+        if (event) event.preventDefault();
+        const stepCard = this.element.closest("[data-step-id]");
+        const stepId = stepCard ? stepCard.dataset.stepId : null;
+        const checkbox = stepId ? document.querySelector(`li[data-step-id="${stepId}"] [data-lab-target="stepCheckbox"]`) : null;
+        if (checkbox && !checkbox.checked) {
+            checkbox.checked = true;
+            checkbox.dispatchEvent(new Event("change"));
+        }
+    }
 }

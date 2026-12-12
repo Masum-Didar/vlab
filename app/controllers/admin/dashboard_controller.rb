@@ -12,5 +12,14 @@ class Admin::DashboardController < Admin::BaseController
     @avg_duration      = Experiment.average(:duration)&.round || 0
 
     @recent_experiments = Experiment.order(created_at: :desc).limit(5)
+
+    # Calculate sessions count for last 7 days
+    @daily_sessions = (6.downto(0)).map do |i|
+      date = i.days.ago.to_date
+      {
+        label: date.strftime("%a"),
+        count: (LabSession.where(created_at: date.all_day).count rescue 0)
+      }
+    end
   end
 end
