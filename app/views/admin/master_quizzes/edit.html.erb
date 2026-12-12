@@ -1,0 +1,10 @@
+<% content_for :title, "Edit Quiz Question" %>
+
+<header class="admin-page-head mb-4">
+  <div>
+    <h1>Edit Master Quiz Question</h1>
+    <p>Update quiz question details for <strong><%= @experiment.title %></strong>.</p>
+  </div>
+</header>
+
+<%= render "form", master_quiz: @master_quiz %>

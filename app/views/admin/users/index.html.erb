@@ -1,0 +1,81 @@
+<% content_for :title, "School Users" %>
+
+<header class="admin-page-head d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1>Manage Users</h1>
+    <p>Manage faculty members and students registered in your school.</p>
+  </div>
+  <div>
+    <%= link_to "Add User", new_admin_user_path, class: "btn btn-primary btn-sm px-3 py-2 fw-semibold shadow-sm" %>
+  </div>
+</header>
+
+<!-- Filter section -->
+<div class="card border border-light shadow-sm mb-4">
+  <div class="card-body py-2 px-3 d-flex gap-2 align-items-center bg-white rounded">
+    <span class="text-body-secondary small fw-semibold">Filter by Role:</span>
+    <%= link_to "All", admin_users_path, class: "btn btn-sm #{params[:role].blank? ? 'btn-primary' : 'btn-outline-secondary'}" %>
+    <%= link_to "Faculty Only", admin_users_path(role: :faculty), class: "btn btn-sm #{params[:role] == 'faculty' ? 'btn-primary' : 'btn-outline-secondary'}" %>
+    <%= link_to "Students Only", admin_users_path(role: :student), class: "btn btn-sm #{params[:role] == 'student' ? 'btn-primary' : 'btn-outline-secondary'}" %>
+  </div>
+</div>
+
+<section class="admin-table-card card border border-light shadow-sm bg-white">
+  <% if @users.any? %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="px-4 py-3">Name</th>
+            <th class="px-3 py-3">Email</th>
+            <th class="px-3 py-3">Role</th>
+            <th class="px-3 py-3">Department</th>
+            <th class="px-3 py-3">Joined</th>
+            <th class="px-4 py-3 text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td class="px-4 py-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="avatar bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 2.25rem; height: 2.25rem; font-size: 0.875rem;">
+                    <%= user.initials %>
+                  </div>
+                  <div>
+                    <strong class="text-dark"><%= user.full_name %></strong>
+                    <% unless user.is_approved? %>
+                      <span class="badge text-bg-warning ms-1">Pending Approval</span>
+                    <% end %>
+                  </div>
+                </div>
+              </td>
+              <td class="px-3 py-3 text-body-secondary"><%= user.email %></td>
+              <td class="px-3 py-3">
+                <span class="badge <%= user.role == 'faculty' ? 'text-bg-info text-white' : 'text-bg-light border text-dark' %>">
+                  <%= user.role_title %>
+                </span>
+              </td>
+              <td class="px-3 py-3 text-body-secondary"><%= user.department&.name || "-" %></td>
+              <td class="px-3 py-3 small text-body-secondary"><%= user.created_at.strftime("%b %d, %Y") %></td>
+              <td class="px-4 py-3 text-end">
+                <div class="d-inline-flex gap-1">
+                  <%= link_to "View", admin_user_path(user), class: "btn btn-sm btn-outline-secondary" %>
+                  <%= link_to "Edit", edit_admin_user_path(user), class: "btn btn-sm btn-outline-primary" %>
+                  <%= button_to "Delete", admin_user_path(user), method: :delete, 
+                                class: "btn btn-sm btn-outline-danger", 
+                                data: { turbo_confirm: "Are you sure you want to permanently delete #{user.full_name}?" } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="admin-empty text-center py-5">
+      <h2 class="h5 fw-bold text-secondary">No users found</h2>
+      <p class="text-body-secondary">Add a user or filter roles to see results.</p>
+    </div>
+  <% end %>
+</section>

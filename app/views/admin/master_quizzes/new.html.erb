@@ -1,0 +1,10 @@
+<% content_for :title, "Add Quiz Question" %>
+
+<header class="admin-page-head mb-4">
+  <div>
+    <h1>Add Master Quiz Question</h1>
+    <p>Define a new question pool item for <strong><%= @experiment.title %></strong>.</p>
+  </div>
+</header>
+
+<%= render "form", master_quiz: @master_quiz %>

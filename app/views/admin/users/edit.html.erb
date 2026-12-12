@@ -1,0 +1,10 @@
+<% content_for :title, "Edit User" %>
+
+<header class="admin-page-head mb-4">
+  <div>
+    <h1>Edit User: <%= @user.full_name %></h1>
+    <p>Update user details or reset password.</p>
+  </div>
+</header>
+
+<%= render "form", user: @user %>

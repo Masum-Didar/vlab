@@ -1,0 +1,50 @@
+<%= form_with model: [:admin, @experiment, master_quiz], class: "d-flex flex-column gap-3 bg-white p-4 border border-light rounded shadow-sm", style: "max-width: 36rem;", local: true do |f| %>
+  <% if master_quiz.errors.any? %>
+    <div class="alert alert-danger shadow-sm border-0">
+      <h6 class="fw-bold mb-2">Please fix the following <%= pluralize(master_quiz.errors.count, "issue") %>:</h6>
+      <ul class="mb-0 small">
+        <% master_quiz.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :phase_step_id, "Trigger Lab Step", class: "form-label fw-semibold small text-body-secondary" %>
+    <%= f.collection_select :phase_step_id, @phase_steps, :id, ->(step) { "Phase #{step.experiment_phase.position} Step #{step.step_number}: #{step.instruction.truncate(60)}" }, 
+                            { prompt: "Select the step where this quiz appears" }, class: "form-select form-select-sm" %>
+  </div>
+
+  <div>
+    <%= f.label :question, "Quiz Question Text", class: "form-label fw-semibold small text-body-secondary" %>
+    <%= f.text_area :question, rows: 3, class: "form-control form-control-sm", placeholder: "e.g., Which chemical is added to the agarose solution to make DNA bands fluoresce?" %>
+  </div>
+
+  <div class="row g-2">
+    <div class="col-6">
+      <%= f.label :question_type, "Question Type", class: "form-label fw-semibold small text-body-secondary" %>
+      <%= f.select :question_type, [["Multiple Choice (MCQ)", "mcq"]], {}, class: "form-select form-select-sm" %>
+    </div>
+    <div class="col-6">
+      <%= f.label :points, "Points/Score Value", class: "form-label fw-semibold small text-body-secondary" %>
+      <%= f.number_field :points, class: "form-control form-control-sm", min: 1, max: 100 %>
+    </div>
+  </div>
+
+  <div>
+    <label for="options_raw" class="form-label fw-semibold small text-body-secondary">Options (Comma separated)</label>
+    <%= text_field_tag :options_raw, @options_raw, class: "form-control form-control-sm", placeholder: "e.g., Option A, Option B, Option C, Option D" %>
+    <div class="form-text text-muted small">Input all possible answers separated by commas.</div>
+  </div>
+
+  <div>
+    <%= f.label :correct_answer, "Correct Answer Text", class: "form-label fw-semibold small text-body-secondary" %>
+    <%= f.text_field :correct_answer, class: "form-control form-control-sm", placeholder: "Must exactly match one of the options listed above" %>
+  </div>
+
+  <div class="d-flex gap-2 mt-2">
+    <%= f.submit class: "btn btn-primary btn-sm px-4 fw-semibold shadow-sm" %>
+    <%= link_to "Cancel", admin_experiment_master_quizzes_path(@experiment), class: "btn btn-outline-secondary btn-sm px-3" %>
+  </div>
+<% end %>
